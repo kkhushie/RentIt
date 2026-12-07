@@ -1,6 +1,7 @@
 # RentIt — MERN Rental Marketplace
 
-**Live URL:** https://REPLACE-WITH-YOUR-APP.onrender.com  ← _replace after deploying (see [Deploy](#deploy))_
+**Live URL:** https://rentit-web-vroi.onrender.com  
+**API:** https://rentit-api-mg5f.onrender.com/api (health check: [/api/health](https://rentit-api-mg5f.onrender.com/api/health))
 
 RentIt connects **Renters** who need a product for a short time with **Owners** who rent it out.
 It is built with MongoDB, Express, React (Vite) and Node.js.
