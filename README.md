@@ -19,7 +19,7 @@ see `server/.env.example`) — a first-time sign-in creates the account automati
 your own Google OAuth client ID to run this locally:
 
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → create (or pick) a project → **Create Credentials → OAuth client ID** → Application type **Web application**.
-2. Under **Authorized JavaScript origins**, add `http://localhost:5173` (and your Render URL once deployed).
+2. Under **Authorized JavaScript origins**, add `http://localhost:5173` (and your frontend URL once deployed).
 3. Copy the generated Client ID (looks like `xxxxx.apps.googleusercontent.com`) — no client *secret* is needed for this flow.
 
 ## Run it locally (5 commands)
@@ -43,13 +43,28 @@ Other commands: `npm test` (22 tests), `node scripts/check-citations.mjs` (check
 
 ## Deploy
 
-1. Create a free MongoDB Atlas cluster. Under Network Access, allow `0.0.0.0/0`, then copy the connection string.
-2. Push this repo to GitHub. On [Render](https://render.com), choose **New → Blueprint** and select the repo. It reads `render.yaml`.
-3. In Render, set `MONGO_URI` (the Atlas string), `CLIENT_URL` (your Render URL), and `GOOGLE_CLIENT_ID`. `JWT_SECRET` is generated for you. Also add your Render URL as an authorized JavaScript origin on the OAuth client (step 2 above), and set `VITE_GOOGLE_CLIENT_ID` as a build-time env var on the client build (same value as `GOOGLE_CLIENT_ID`).
-4. After the first deploy, open the Render shell and run `npm run seed --prefix server` if you want demo listings.
-5. Put the URL at the top of this README.
+The backend and frontend are hosted as **two separate Render services**, both defined in `render.yaml`:
 
-Note: on Render's free plan, uploaded images are deleted when the service restarts.
+| Service | Type | Folder | URL (example) |
+|---|---|---|---|
+| `rentit-api` | Web service (Node) | `server/` | `https://rentit-api.onrender.com` |
+| `rentit-web` | Static site | `client/` | `https://rentit-web.onrender.com` |
+
+1. Create a free MongoDB Atlas cluster. Under Network Access, allow `0.0.0.0/0`, then copy the connection string.
+2. On [Render](https://render.com), choose **New → Blueprint** and select this repo. It creates both services.
+3. When asked for values, fill in:
+   - `rentit-api` → `MONGO_URI` = the Atlas string; `CLIENT_URL` = the frontend URL (no trailing slash).
+   - `rentit-web` → `VITE_API_URL` = the backend URL + `/api`.
+   `JWT_SECRET` is generated for you. If Render gives a service a different URL than the example, update the other service's variable to match and redeploy it. A change to `VITE_API_URL` only takes effect after the frontend is rebuilt.
+4. On the Google OAuth client (step 2 above), add the **frontend** URL under Authorized JavaScript origins.
+5. Optional: open the `rentit-api` shell and run `npm run seed` for demo listings.
+6. Put the frontend URL at the top of this README.
+
+Check the backend at `<backend URL>/api/health`; it should return `{"success":true,"status":"ok"}`.
+
+Prefer Vercel or Netlify for the frontend? Set the project's root directory to `client`, build command `npm run build`, output `dist`, and the same two `VITE_` variables. `client/vercel.json` already handles page-refresh routing on Vercel.
+
+Notes for the free plan: the backend sleeps after 15 minutes idle, so the first request afterwards takes about a minute. Uploaded images are stored on the backend's disk and are deleted whenever it restarts or redeploys.
 
 ## Submit
 

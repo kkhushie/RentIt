@@ -1,29 +1,49 @@
-# One-click deploy on Render (https://render.com): New → Blueprint → pick this repo.
-# The Express server serves both the API and the built React app on one URL.
+# Deploy on Render (https://render.com): New → Blueprint → pick this repo.
+# Creates TWO separate services:
+#   rentit-api  – Express + MongoDB backend (web service)
+#   rentit-web  – React frontend built with Vite (static site)
 services:
+  # ---------- Backend ----------
   - type: web
-    name: rentit
+    name: rentit-api
     runtime: node
     plan: free
-    buildCommand: npm install --include=dev --prefix server && npm install --include=dev --prefix client && npm run build --prefix client
-    startCommand: npm start --prefix server
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: MONGO_URI
-        sync: false # paste your MongoDB Atlas connection string in the Render dashboard
+        sync: false # paste your MongoDB Atlas connection string
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        sync: false # your Render URL, e.g. https://rentit.onrender.com
-      # Google OAuth client ID (public, not a secret). The VITE_ copy is read
-      # at build time and baked into the React bundle.
+        sync: false # the frontend URL, e.g. https://rentit-web.onrender.com (no trailing slash)
+      # Google OAuth client ID (public, not a secret).
       - key: GOOGLE_CLIENT_ID
-        value: 1059763608320-skmi8k5jdbn7ov8b3u4im2ogstuf5p20.apps.googleusercontent.com
-      - key: VITE_GOOGLE_CLIENT_ID
         value: 1059763608320-skmi8k5jdbn7ov8b3u4im2ogstuf5p20.apps.googleusercontent.com
       - key: ALLOWED_EMAIL_DOMAIN
         value: dau.ac.in
       - key: APP_TIMEZONE
         value: Asia/Kolkata
+
+  # ---------- Frontend ----------
+  - type: web
+    name: rentit-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: dist
+    # Send every page URL to index.html so React Router can handle it.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Read at build time and baked into the bundle.
+      - key: VITE_API_URL
+        sync: false # the backend URL + /api, e.g. https://rentit-api.onrender.com/api
+      - key: VITE_GOOGLE_CLIENT_ID
+        value: 1059763608320-skmi8k5jdbn7ov8b3u4im2ogstuf5p20.apps.googleusercontent.com
