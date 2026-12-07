@@ -1,0 +1,29 @@
+# One-click deploy on Render (https://render.com): New → Blueprint → pick this repo.
+# The Express server serves both the API and the built React app on one URL.
+services:
+  - type: web
+    name: rentit
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --prefix server && npm install --include=dev --prefix client && npm run build --prefix client
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false # paste your MongoDB Atlas connection string in the Render dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # your Render URL, e.g. https://rentit.onrender.com
+      # Google OAuth client ID (public, not a secret). The VITE_ copy is read
+      # at build time and baked into the React bundle.
+      - key: GOOGLE_CLIENT_ID
+        value: 1059763608320-skmi8k5jdbn7ov8b3u4im2ogstuf5p20.apps.googleusercontent.com
+      - key: VITE_GOOGLE_CLIENT_ID
+        value: 1059763608320-skmi8k5jdbn7ov8b3u4im2ogstuf5p20.apps.googleusercontent.com
+      - key: ALLOWED_EMAIL_DOMAIN
+        value: dau.ac.in
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
