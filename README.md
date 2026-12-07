@@ -65,7 +65,9 @@ Check the backend at `<backend URL>/api/health`; it should return `{"success":tr
 
 Prefer Vercel or Netlify for the frontend? Set the project's root directory to `client`, build command `npm run build`, output `dist`, and the same two `VITE_` variables. `client/vercel.json` already handles page-refresh routing on Vercel.
 
-Notes for the free plan: the backend sleeps after 15 minutes idle, so the first request afterwards takes about a minute. Uploaded images are stored on the backend's disk and are deleted whenever it restarts or redeploys.
+**Image uploads:** set `CLOUDINARY_URL` on `rentit-api` (Cloudinary dashboard → API Keys, format `cloudinary://<api_key>:<api_secret>@<cloud_name>`). Uploaded images then go to Cloudinary and survive restarts. Without it they are saved on the server's disk, which is fine locally but wiped on every Render restart or redeploy.
+
+Note for the free plan: the backend sleeps after 15 minutes idle, so the first request afterwards takes about a minute.
 
 ## Submit
 

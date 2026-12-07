@@ -21,6 +21,8 @@ services:
         generateValue: true
       - key: CLIENT_URL
         sync: false # the frontend URL, e.g. https://rentit-web.onrender.com (no trailing slash)
+      - key: CLOUDINARY_URL
+        sync: false # cloudinary://<api_key>:<api_secret>@<cloud_name>, keeps uploaded images across restarts
       # Google OAuth client ID (public, not a secret).
       - key: GOOGLE_CLIENT_ID
         value: 1059763608320-skmi8k5jdbn7ov8b3u4im2ogstuf5p20.apps.googleusercontent.com
