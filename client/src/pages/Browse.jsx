@@ -4,9 +4,10 @@ import { api, errorMessage } from '../api/client.js';
 import ProductCard from '../components/ProductCard.jsx';
 import { EmptyState, ErrorState, Pagination, Spinner } from '../components/ui.jsx';
 import { CATEGORIES, SORTS, todayStr } from '../utils/format.js';
+import { CAMPUS_SPOTS } from '../config/campus.js';
 import { SearchX } from 'lucide-react';
 
-const FILTER_KEYS = ['q', 'category', 'city', 'minPrice', 'maxPrice', 'startDate', 'endDate', 'sort'];
+const FILTER_KEYS = ['q', 'category', 'area', 'minPrice', 'maxPrice', 'startDate', 'endDate', 'sort'];
 
 const readForm = (params) => Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) || '']));
 
@@ -121,8 +122,15 @@ export default function Browse() {
             </select>
           </label>
           <label className="block">
-            <span className="field-label">City / location</span>
-            <input value={form.city} onChange={set('city')} placeholder="e.g. Ahmedabad" maxLength={60} />
+            <span className="field-label">Campus spot</span>
+            <select value={form.area} onChange={set('area')}>
+              <option value="">Anywhere on campus</option>
+              {CAMPUS_SPOTS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
@@ -165,7 +173,7 @@ export default function Browse() {
               <p className="text-ink-soft">
                 {data.total} result{data.total === 1 ? '' : 's'}
                 {params.get('q') ? ` for “${params.get('q')}”` : ''}
-                {params.get('city') ? ` in ${params.get('city')}` : ''}
+                {params.get('area') ? ` at ${params.get('area')}` : ''}
               </p>
             )}
           </div>
@@ -189,7 +197,7 @@ export default function Browse() {
           <Spinner />
         ) : data.items.length === 0 ? (
           <EmptyState icon={SearchX} title="No products match your search">
-            Try a different keyword, a nearby city, or other dates.
+            Try a different keyword, another campus spot, or other dates.
           </EmptyState>
         ) : (
           <>

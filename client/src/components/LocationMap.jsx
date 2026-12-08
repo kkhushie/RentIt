@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import L from 'leaflet';
 import { Map as MapIcon } from 'lucide-react';
+import { CAMPUS_CITY, CAMPUS_MAP_QUERY } from '../config/campus.js';
 
 // Leaflet's default marker icon references image files by a relative path
 // that breaks once Vite bundles the app, so we point it at the same
@@ -17,11 +18,12 @@ const markerIcon = new L.Icon({
 
 // Geocoding results rarely change for the same address, and Nominatim's
 // usage policy asks callers to keep request volume low — an in-memory
-// cache means picking the same city twice in one visit costs one request.
+// cache means the campus is looked up once per visit.
 const cache = new Map();
 
 /**
- * Shows the product's pickup area on a map. The pin's coordinates come from
+ * Shows the pickup location on a map. RentIt is campus-only, so the pin is
+ * always the DA-IICT campus; the popup names the spot. Its coordinates come from
  * OpenStreetMap's free Nominatim geocoding API (no key required) — this is
  * the course project's "meaningful third-party Web API" integration.
  *
@@ -30,7 +32,7 @@ const cache = new Map();
  * never blocks the rest of the page — the map is an enhancement, not a
  * requirement, for viewing a listing).
  */
-export default function LocationMap({ city, area, title }) {
+export default function LocationMap({ area, title }) {
   const [state, setState] = useState({ status: 'loading', coords: null });
   // Holds the id of the most recent request so a slow, stale response can
   // never clobber the state set by a newer one — a plain mutable box that
@@ -38,14 +40,9 @@ export default function LocationMap({ city, area, title }) {
   // what useRef (rather than useState) is for.
   const latestRequest = useRef(0);
 
-  const query = [area, city, 'India'].filter(Boolean).join(', ');
+  const query = CAMPUS_MAP_QUERY;
 
   useEffect(() => {
-    if (!city) {
-      setState({ status: 'error', coords: null });
-      return undefined;
-    }
-
     const requestId = ++latestRequest.current;
 
     if (cache.has(query)) {
@@ -87,7 +84,7 @@ export default function LocationMap({ city, area, title }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, city]);
+  }, [query]);
 
   if (state.status === 'loading') {
     return <div className="skeleton h-56 w-full" role="status" aria-label="Loading map" />;
@@ -98,7 +95,7 @@ export default function LocationMap({ city, area, title }) {
       <div className="flex h-44 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line bg-cream-dim px-4 text-center">
         <MapIcon className="h-7 w-7 text-ink-soft" strokeWidth={1.75} aria-hidden />
         <p className="text-sm text-ink-soft">
-          Map preview isn't available right now — pickup is in {city || 'this city'}.
+          Map preview isn't available right now — pickup is {area ? `at ${area}, ` : 'on '}{CAMPUS_CITY}.
         </p>
       </div>
     );
@@ -107,7 +104,7 @@ export default function LocationMap({ city, area, title }) {
   return (
     <MapContainer
       center={state.coords}
-      zoom={13}
+      zoom={16}
       scrollWheelZoom={false}
       className="h-56 w-full rounded-2xl border border-line"
     >
@@ -116,7 +113,11 @@ export default function LocationMap({ city, area, title }) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Marker position={state.coords} icon={markerIcon}>
-        <Popup>{title || 'Pickup location'}</Popup>
+        <Popup>
+          {title || 'Pickup location'}
+          <br />
+          {area || CAMPUS_CITY}
+        </Popup>
       </Marker>
     </MapContainer>
   );

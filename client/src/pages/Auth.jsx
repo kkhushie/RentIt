@@ -89,8 +89,8 @@ export function Login() {
         <div className="card text-center">
           <h1 className="font-display text-2xl font-extrabold text-ink">Sign in</h1>
           <p className="mb-6 mt-1 text-ink-soft">
-            {APP_NAME} is for <strong className="text-ink">@{CAMPUS_EMAIL_DOMAIN}</strong> campus accounts only.
-            Continue with your college Google account.
+            {APP_NAME} is only for DAU (DA-IICT) campus students. Continue with your{' '}
+            <strong className="text-ink">@{CAMPUS_EMAIL_DOMAIN}</strong> Google account.
           </p>
 
           {error && <p className="mb-4 rounded-xl bg-danger-soft px-3 py-2 text-sm font-medium text-danger">{error}</p>}

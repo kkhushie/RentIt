@@ -12,6 +12,10 @@ It is built with MongoDB, Express, React (Vite) and Node.js.
 | [DESIGN.md](DESIGN.md) | 5 rules, 3 design decisions, the payment boundary, AI use |
 | [TESTING.md](TESTING.md) | Which rule is tested where, and the gaps |
 
+## Only for DAU students, only on the DA-IICT campus
+
+RentIt is only for DAU (DA-IICT) students. Sign-in accepts `@dau.ac.in` Google accounts only (below), and every listing is picked up on campus: the city is always "DA-IICT, Gandhinagar" and the owner picks a spot (hostel, LT, library, …) from a fixed list. The server rejects any other location. To change the spots, edit `CAMPUS_SPOTS` in both `server/src/models/Product.js` and `client/src/config/campus.js`.
+
 ## Sign-in: Google only, campus accounts only
 
 There's no email/password form. Signing in means **Sign in with Google**, and the server rejects

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import mongoose from 'mongoose';
-import { PRODUCT_CATEGORIES, PRODUCT_CONDITIONS, LISTING_STATUSES } from '../models/Product.js';
+import { PRODUCT_CATEGORIES, PRODUCT_CONDITIONS, LISTING_STATUSES, CAMPUS_SPOTS } from '../models/Product.js';
 import { PAYMENT_METHODS } from '../models/Payment.js';
 import { parseDay } from '../utils/dates.js';
 
@@ -32,6 +32,9 @@ export const day = (label = 'Date') =>
 
 const optionalDay = (label) => z.preprocess(emptyToUndefined, day(label).optional());
 
+// A pickup spot on the DA-IICT campus (no locations outside campus).
+const campusSpot = z.enum(CAMPUS_SPOTS, { error: 'Choose a pickup spot on the DA-IICT campus' });
+
 const text = (min, max, label) =>
   z
     .string({ error: `${label} is required` })
@@ -56,7 +59,8 @@ export const googleAuthSchema = z.object({
 export const updateProfileSchema = z.object({
   name: text(2, 60, 'Name').optional(),
   phone: optionalText(20, 'Phone'),
-  city: optionalText(60, 'City'),
+  // Where on campus to find this student (hostel etc.); "" clears it.
+  city: z.union([z.literal(''), campusSpot]).optional(),
   bio: optionalText(500, 'Bio'),
 });
 
@@ -69,8 +73,8 @@ const productFields = {
   condition: z.enum(PRODUCT_CONDITIONS, { error: 'Choose a valid condition' }),
   pricePerDay: num(1, 1000000, 'Price per day'),
   securityDeposit: optNum(0, 1000000, 'Security deposit'),
-  city: text(2, 60, 'City'),
-  area: optionalText(100, 'Area'),
+  // The city is always the campus (set by the server); only the spot is chosen.
+  area: campusSpot,
   availableFrom: optionalDay('Available from'),
   availableTo: optionalDay('Available to'),
   minDays: optInt(1, 365, 'Minimum days'),
@@ -99,8 +103,7 @@ export const updateProductSchema = productRules(
     condition: productFields.condition.optional(),
     pricePerDay: optNum(1, 1000000, 'Price per day'),
     securityDeposit: productFields.securityDeposit,
-    city: productFields.city.optional(),
-    area: productFields.area,
+    area: productFields.area.optional(),
     availableFrom: productFields.availableFrom,
     availableTo: productFields.availableTo,
     minDays: productFields.minDays,
@@ -119,7 +122,7 @@ export const productQuerySchema = z
   .object({
     q: z.string().trim().max(100).optional(),
     category: z.preprocess(emptyToUndefined, z.enum(PRODUCT_CATEGORIES).optional()),
-    city: z.string().trim().max(60).optional(),
+    area: z.preprocess(emptyToUndefined, campusSpot.optional()),
     minPrice: optNum(0, 1000000, 'Minimum price'),
     maxPrice: optNum(0, 1000000, 'Maximum price'),
     startDate: optionalDay('Start date'),

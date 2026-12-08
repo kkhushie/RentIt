@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { BackLink, ErrorState, Field, Spinner } from '../components/ui.jsx';
 import LocationMap from '../components/LocationMap.jsx';
 import { CATEGORIES, CONDITIONS, toInputDate } from '../utils/format.js';
+import { CAMPUS_CITY, CAMPUS_SPOTS } from '../config/campus.js';
 import { X } from 'lucide-react';
 
 const MAX_IMAGES = 6;
@@ -23,21 +24,22 @@ const FIELD_ORDER = [
   'securityDeposit',
   'minDays',
   'maxDays',
-  'city',
   'area',
   'availableFrom',
   'availableTo',
 ];
 
-const empty = (city = '') => ({
+// The student's own campus spot (from their profile) is a sensible default.
+const defaultSpot = (spot) => (CAMPUS_SPOTS.includes(spot) ? spot : '');
+
+const empty = (area = '') => ({
   title: '',
   description: '',
   category: '',
   condition: 'good',
   pricePerDay: '',
   securityDeposit: '',
-  city,
-  area: '',
+  area,
   minDays: '1',
   maxDays: '30',
   availableFrom: '',
@@ -55,7 +57,7 @@ function validate(f) {
   if (f.securityDeposit && (!Number.isFinite(Number(f.securityDeposit)) || Number(f.securityDeposit) < 0)) {
     e.securityDeposit = 'Deposit cannot be negative';
   }
-  if (f.city.trim().length < 2) e.city = 'Enter the city where the product is available';
+  if (!CAMPUS_SPOTS.includes(f.area)) e.area = 'Choose where on campus the product can be picked up';
   const min = Number(f.minDays);
   const max = Number(f.maxDays);
   if (!Number.isInteger(min) || min < 1 || min > 365) e.minDays = 'Between 1 and 365';
@@ -72,7 +74,7 @@ export default function ListingForm() {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [form, setForm] = useState(() => empty(user?.city || ''));
+  const [form, setForm] = useState(() => empty(defaultSpot(user?.city)));
   const [existing, setExisting] = useState([]); // image URLs already saved
   const [files, setFiles] = useState([]); // new File objects
   const [errors, setErrors] = useState({});
@@ -89,7 +91,7 @@ export default function ListingForm() {
 
   useEffect(() => {
     if (!isEdit) {
-      setForm(empty(user?.city || ''));
+      setForm(empty(defaultSpot(user?.city)));
       setExisting([]);
       setFiles([]);
       setLoading(false);
@@ -113,8 +115,8 @@ export default function ListingForm() {
           condition: p.condition,
           pricePerDay: String(p.pricePerDay),
           securityDeposit: p.securityDeposit ? String(p.securityDeposit) : '',
-          city: p.location.city,
-          area: p.location.area || '',
+          // Older listings may have an off-campus area: make the owner pick a campus spot.
+          area: defaultSpot(p.location.area),
           minDays: String(p.minDays),
           maxDays: String(p.maxDays),
           availableFrom: toInputDate(p.availableFrom),
@@ -314,19 +316,20 @@ export default function ListingForm() {
         </div>
 
         <h2 className="mt-2 text-lg font-bold text-ink">Location & availability</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="City" error={errors.city}>
-            <input ref={registerRef('city')} value={form.city} onChange={set('city')} maxLength={60} />
-          </Field>
-          <Field label="Area / locality" error={errors.area}>
-            <input ref={registerRef('area')} value={form.area} onChange={set('area')} maxLength={100} placeholder="e.g. Navrangpura" />
-          </Field>
+        <Field label={`Pickup spot on campus (${CAMPUS_CITY})`} error={errors.area}>
+          <select ref={registerRef('area')} value={form.area} onChange={set('area')}>
+            <option value="">Choose a campus spot</option>
+            {CAMPUS_SPOTS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <p className="-mt-1.5 text-sm text-ink-soft">RentIt is only for the DA-IICT campus, so every rental is handed over on campus.</p>
+        <div className="-mt-1.5">
+          <LocationMap area={form.area} title={form.title || 'Your listing'} />
         </div>
-        {form.city.trim().length > 1 && (
-          <div className="-mt-1.5">
-            <LocationMap city={form.city} area={form.area} title={form.title || 'Your listing'} />
-          </div>
-        )}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Available from (optional)" error={errors.availableFrom}>
             <input ref={registerRef('availableFrom')} type="date" value={form.availableFrom} onChange={set('availableFrom')} />

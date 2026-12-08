@@ -5,9 +5,9 @@
  */
 export const APP_NAME = 'RentIt';
 export const APP_NAME_PARTS = ['Rent', 'It']; // used where the two halves get different styling
-export const TAGLINE = 'Borrow more, own less.';
+export const TAGLINE = 'Borrow more, own less. Only for DAU students.';
 export const DESCRIPTION =
-  'RentIt is a rental marketplace — borrow cameras, tools, bikes and more from people nearby, by the day.';
+  'RentIt is a rental marketplace for DAU (DA-IICT) students — borrow cameras, tools, bikes and more from classmates on campus, by the day.';
 
 // Display-only — just drives the sign-in page copy. The actual restriction
 // is enforced server-side (ALLOWED_EMAIL_DOMAIN in server/.env), so changing

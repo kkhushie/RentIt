@@ -154,7 +154,7 @@ function MyListings() {
               <span className={`badge ${p.status === 'active' ? 'badge-green' : 'badge-grey'}`}>{p.status}</span>
             </div>
             <p className="text-sm text-ink-soft">
-              {formatINR(p.pricePerDay)}/day · {p.location.city}
+              {formatINR(p.pricePerDay)}/day · {p.location.area || p.location.city}
               {p.ratingCount > 0 && (
                 <>
                   {' · '}

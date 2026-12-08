@@ -11,31 +11,31 @@ All paths are relative to the repo root.
 |---|---|---|---|
 | User | A person with a RentIt account. Every User can be a Renter, an Owner, or both. | Account, Customer, Member | `server/src/models/User.js:7` |
 | Renter | The User who asks to rent a Product. In a Booking, the `renter` role. | Borrower, Buyer, Client, Tenant | `server/src/models/Booking.js:49`, `server/src/domain/bookingRules.js:22` |
-| Owner | The User who lists a Product and is responsible for handing it over under the agreed terms. | Seller, Lender, Host, Vendor | `server/src/models/Product.js:27`, `server/src/models/Booking.js:50` |
+| Owner | The User who lists a Product and is responsible for handing it over under the agreed terms. | Seller, Lender, Host, Vendor | `server/src/models/Product.js:45`, `server/src/models/Booking.js:50` |
 | User Verification | A flag showing that RentIt has checked a User's identity. Every account is verified, because signing in at all requires proving ownership of a real campus Google account on the allowed email domain. | KYC, Badge | `server/src/models/User.js:27` |
 
 ## Products
 
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
-| Product | The physical item being rented, such as a camera, tent or drill. One `Product` record holds both the item and its Product Listing. | Item, Asset, Thing | `server/src/models/Product.js:25` |
-| Product Listing | The information an Owner publishes about a Product: title, description, images, price, Location and Listing Status. | Ad, Post, Offer | `server/src/models/Product.js:25`, `server/src/controllers/productController.js:116` |
-| Listing Status | Whether a Product Listing can be found and rented: `active` (visible and rentable), `unavailable` (visible, not rentable), `inactive` (hidden). | Paused, Draft, Archived | `server/src/models/Product.js:19` |
+| Product | The physical item being rented, such as a camera, tent or drill. One `Product` record holds both the item and its Product Listing. | Item, Asset, Thing | `server/src/models/Product.js:43` |
+| Product Listing | The information an Owner publishes about a Product: title, description, images, price, Location and Listing Status. | Ad, Post, Offer | `server/src/models/Product.js:43`, `server/src/controllers/productController.js:116` |
+| Listing Status | Whether a Product Listing can be found and rented: `active` (visible and rentable), `unavailable` (visible, not rentable), `inactive` (hidden). | Paused, Draft, Archived | `server/src/models/Product.js:37` |
 | Product Category | A group of similar Products, e.g. cameras, tools, travel. | Type, Section | `server/src/models/Product.js:3` |
 | Product Condition | The Owner's stated physical condition: new, like new, good, fair. | Quality, Grade | `server/src/models/Product.js:16` |
-| Product Image | A photo of the Product (at most 6 per listing). | Picture, Media | `server/src/models/Product.js:32` |
-| Location | The city and area where the Product is picked up. | Address, Place | `server/src/models/Product.js:39` |
-| Price per Day | What the Owner charges for one day of renting. | Rate, Daily price | `server/src/models/Product.js:37` |
-| Security Deposit | A refundable amount added to the Rental Total that protects the Owner against damage. | Caution money, Bond, Hold | `server/src/models/Product.js:38`, `server/src/models/Booking.js:67` |
+| Product Image | A photo of the Product (at most 6 per listing). | Picture, Media | `server/src/models/Product.js:50` |
+| Location | The city and area where the Product is picked up. | Address, Place | `server/src/models/Product.js:57` |
+| Price per Day | What the Owner charges for one day of renting. | Rate, Daily price | `server/src/models/Product.js:55` |
+| Security Deposit | A refundable amount added to the Rental Total that protects the Owner against damage. | Caution money, Bond, Hold | `server/src/models/Product.js:56`, `server/src/models/Booking.js:67` |
 
 ## Finding a product
 
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
-| Search Query | The words a User types to find Products (matched against title, description and category). | Keyword, Term | `server/src/validators/schemas.js:139` |
+| Search Query | The words a User types to find Products (matched against title, description and category). | Keyword, Term | `server/src/validators/schemas.js:142` |
 | Filter | A criterion that narrows Search Results: category, city, price range or dates. | Facet | `server/src/controllers/productController.js:22` |
 | Sorting | The order of Search Results: newest, price low/high, top rated. | Ordering | `server/src/controllers/productController.js:48` |
-| Availability | The days on which a Product can be rented. It depends on the Owner's optional window (`availableFrom` / `availableTo`), the min/max days, and the Reserved Dates of other Bookings. | Free dates, Calendar | `server/src/models/Product.js:44` |
+| Availability | The days on which a Product can be rented. It depends on the Owner's optional window (`availableFrom` / `availableTo`), the min/max days, and the Reserved Dates of other Bookings. | Free dates, Calendar | `server/src/models/Product.js:62` |
 | Availability Check | Deciding whether a Product can be rented for a given Rental Period. | Date check, Validation | `server/src/utils/availability.js:15` |
 | Reserved Dates | The dates held by a Booking whose status is approved, confirmed or active. Other Renters cannot get them. | Blocked, Locked | `server/src/models/Booking.js:26` |
 
@@ -45,7 +45,7 @@ All paths are relative to the repo root.
 |---|---|---|---|
 | Rental Request | What a Renter submits to rent a Product for a Rental Period. It is a Booking record whose Rental Status is still `pending`, `approved` or `rejected`. | Order, Enquiry, Reservation | `server/src/controllers/bookingController.js:67` |
 | Booking | The record of one Renter renting one Product for one Rental Period, from request to completion. Once it is `confirmed` (paid), UI and docs call it a Booking instead of a Rental Request. | Order, Reservation, Deal, Transaction | `server/src/models/Booking.js:46` |
-| Rental | The arrangement as a whole: a Renter using an Owner's Product for an agreed period and price. Used in UI headings ("My rentals"); it is not a separate record. | Hire, Lease | `client/src/pages/Dashboard.jsx:9` |
+| Rental | The arrangement as a whole: a Renter using an Owner's Product for an agreed period and price. Used in UI headings ("My rentals"); it is not a separate record. | Hire, Lease | `client/src/pages/Dashboard.jsx:11` |
 | Rental Period | The agreed start and end dates. **Both days are included.** | Duration (that's a number), Slot, Range | `server/src/models/Booking.js:59`, `server/src/models/Booking.js:60` |
 | Rental Duration | The number of days in the Rental Period. | Length, Nights | `server/src/models/Booking.js:61`, `server/src/utils/dates.js:35` |
 | Rental Price | Price per Day × Rental Duration. | Subtotal, Cost | `server/src/models/Booking.js:65` |
@@ -89,7 +89,7 @@ All paths are relative to the repo root.
 
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
-| Rating | A 1–5 score the Renter gives after a Completed Booking. A Product shows the average of its Ratings. | Stars, Score | `server/src/models/Review.js:9`, `server/src/models/Product.js:49` |
+| Rating | A 1–5 score the Renter gives after a Completed Booking. A Product shows the average of its Ratings. | Stars, Score | `server/src/models/Review.js:9`, `server/src/models/Product.js:67` |
 | Review | A Rating plus an optional comment. At most one per Booking. | Feedback, Testimonial | `server/src/models/Review.js:4` |
 | Notification | An in-app message telling a User that something happened to their Rental Request or Booking. | Alert, Message, Ping | `server/src/models/Notification.js:3` |
 
@@ -104,13 +104,13 @@ Each entry is a place where one word means two things, or two words mean one thi
 1. **"Booking" means two things.** In the brief, a Booking is only the confirmed reservation. In the code, the `Booking` model (`server/src/models/Booking.js:46`) stores the whole lifecycle, including requests that are still pending or were rejected.
    **Winner:** in the code, `Booking` is the record at every stage. In UI and docs, the Rental Status decides the name: *Rental Request* while pending / approved / rejected, *Booking* from confirmed onward. The UI follows this rule in `client/src/pages/BookingDetail.jsx:334`.
 
-2. **"Product" and "Product Listing" are two words for one record.** There is a single `Product` model (`server/src/models/Product.js:25`).
+2. **"Product" and "Product Listing" are two words for one record.** There is a single `Product` model (`server/src/models/Product.js:43`).
    **Winner:** *Product* in code and for the physical item. *Product Listing* only when talking about what the Owner publishes or controls (Listing Status, edit, delete).
 
 3. **"Owner" is defined twice in the brief** (once under Users, once under Products), with slightly different wording.
    **Winner:** one definition: the User responsible for the Product and its Handover. In code it is `Product.owner` and `Booking.owner`, and both point to the same User.
 
-4. **"Active" means two things.** It is a Listing Status (`server/src/models/Product.js:19`) and a Rental Status (`server/src/domain/bookingRules.js:19`).
+4. **"Active" means two things.** It is a Listing Status (`server/src/models/Product.js:37`) and a Rental Status (`server/src/domain/bookingRules.js:19`).
    **Winner:** both stay, because they belong to different records. Always qualify the word: "active listing" vs "active rental".
 
 5. **"Unavailable" vs "Availability".** The Listing Status `unavailable` is the Owner switching the Product off. *Availability* is about dates.

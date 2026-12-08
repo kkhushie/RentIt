@@ -15,6 +15,24 @@ export const PRODUCT_CATEGORIES = [
 
 export const PRODUCT_CONDITIONS = ['new', 'like_new', 'good', 'fair'];
 
+// RentIt is only for the DAU (DA-IICT) campus: every listing is picked up on
+// campus, so the city is fixed and the area must be one of these spots.
+// Keep this list in sync with client/src/config/campus.js.
+export const CAMPUS_CITY = 'DA-IICT, Gandhinagar';
+export const CAMPUS_SPOTS = [
+  'Boys Hostel',
+  'Girls Hostel',
+  'Lecture Theatre (LT)',
+  'CEP Building',
+  'Resource Centre (Library)',
+  'Lab Complex',
+  'Faculty Block',
+  'Cafeteria',
+  'Student Activity Centre (SAC)',
+  'Sports Complex',
+  'Main Gate',
+];
+
 // Listing Status: the current state of a product listing.
 export const LISTING_STATUSES = ['active', 'inactive', 'unavailable'];
 

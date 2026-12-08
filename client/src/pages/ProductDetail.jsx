@@ -377,7 +377,7 @@ export default function ProductDetail() {
 
           <section className="border-t border-line pt-6">
             <h2 className="mb-3 text-xl font-bold text-ink">Pickup location</h2>
-            <LocationMap city={product.location.city} area={product.location.area} title={product.title} />
+            <LocationMap area={product.location.area} title={product.title} />
           </section>
 
           {owner && (

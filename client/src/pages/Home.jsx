@@ -7,6 +7,7 @@ import { Spinner } from '../components/ui.jsx';
 import { CATEGORIES, formatINR } from '../utils/format.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { APP_NAME } from '../config/brand.js';
+import { CAMPUS_SPOTS } from '../config/campus.js';
 import { ArrowRight, MapPin, BadgeCheck, ShieldCheck, RotateCcw, MessageCircle } from 'lucide-react';
 
 const RING_COLORS = ['bg-gold-soft', 'bg-success-soft', 'bg-info-soft', 'bg-danger-soft', 'bg-cream-dim'];
@@ -19,9 +20,9 @@ const TRUST_ITEMS = [
 ];
 
 const STEPS = [
-  ['1', 'Find it', 'Search by product, city, price and the dates you need it.'],
+  ['1', 'Find it', 'Search by product, campus spot, price and the dates you need it.'],
   ['2', 'Request it', 'Send a rental request. The owner approves or declines.'],
-  ['3', 'Pay & pick up', 'Pay securely to confirm the booking, then collect the product.'],
+  ['3', 'Pay & pick up', 'Pay securely to confirm the booking, then collect it on campus.'],
   ['4', 'Return & review', 'Return it on time, get your deposit back and leave a review.'],
 ];
 
@@ -38,7 +39,7 @@ export default function Home() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [q, setQ] = useState('');
-  const [city, setCity] = useState(user?.city || '');
+  const [spot, setSpot] = useState(CAMPUS_SPOTS.includes(user?.city) ? user.city : '');
   const [latest, setLatest] = useState(null);
   const [total, setTotal] = useState(null);
 
@@ -61,7 +62,7 @@ export default function Home() {
     e.preventDefault();
     const params = new URLSearchParams();
     if (q.trim()) params.set('q', q.trim());
-    if (city.trim()) params.set('city', city.trim());
+    if (spot) params.set('area', spot);
     navigate(`/products?${params.toString()}`);
   };
 
@@ -74,7 +75,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-16 md:grid-cols-2 md:py-24">
           <div>
             <p className="mb-4 inline-flex items-center rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold-light">
-              Borrow from people nearby
+              Only for DAU students
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
               Why own it,
@@ -82,7 +83,7 @@ export default function Home() {
               when you can just Rent<span className="text-gold">It</span>?
             </h1>
             <p className="mt-5 max-w-md text-base text-cream/80 sm:text-lg">
-              Cameras, projectors, bikes, tools and more — rented by the day from owners in your city.
+              Cameras, projectors, bikes, tools and more — rented by the day from fellow DAU students, picked up right here on the DA-IICT campus.
             </p>
 
             <form
@@ -97,13 +98,19 @@ export default function Home() {
                 className="w-full flex-1 rounded-full border-none bg-transparent px-4 py-2.5 text-ink placeholder:text-ink-soft focus:outline-none"
               />
               <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
-              <input
-                aria-label="City"
-                placeholder="City"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-full border-none bg-transparent px-4 py-2.5 text-ink placeholder:text-ink-soft focus:outline-none sm:w-36"
-              />
+              <select
+                aria-label="Campus spot"
+                value={spot}
+                onChange={(e) => setSpot(e.target.value)}
+                className="w-full rounded-full border-none bg-transparent px-4 py-2.5 text-ink focus:outline-none sm:w-44"
+              >
+                <option value="">Anywhere on campus</option>
+                {CAMPUS_SPOTS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
               <button className="btn btn-gold w-full sm:w-auto" type="submit">
                 Search
               </button>
@@ -202,7 +209,7 @@ export default function Home() {
                   <span className="chip bg-gold text-espresso">Featured</span>
                   <h3 className="mt-3 font-display text-2xl font-extrabold leading-tight">{featured.title}</h3>
                   <p className="mt-1 flex items-center gap-1 text-sm text-cream/75">
-                    <MapPin className="h-4 w-4" aria-hidden /> {featured.location?.city}
+                    <MapPin className="h-4 w-4" aria-hidden /> {featured.location?.area || featured.location?.city}
                   </p>
                   <p className="mt-3 text-xl font-extrabold text-gold">
                     {formatINR(featured.pricePerDay)}

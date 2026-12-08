@@ -111,14 +111,15 @@ test('products: create with image, validation, search, filter, sort', async () =
     .field('condition', 'like_new')
     .field('pricePerDay', '500')
     .field('securityDeposit', '2000')
-    .field('city', 'Ahmedabad')
-    .field('area', 'Navrangpura')
+    .field('city', 'Ahmedabad') // ignored: the city is always the campus
+    .field('area', 'Boys Hostel')
     .field('minDays', '')
     .field('maxDays', '10')
     .attach('images', PNG, { filename: 'cam.png', contentType: 'image/png' });
   assert.equal(res.status, 201, res.body.message);
   assert.equal(res.body.product.images.length, 1);
   assert.equal(res.body.product.minDays, 1);
+  assert.deepEqual(res.body.product.location, { city: 'DA-IICT, Gandhinagar', area: 'Boys Hostel' });
   ctx.product = res.body.product;
 
   const img = await request(app).get(ctx.product.images[0]);
@@ -133,10 +134,22 @@ test('products: create with image, validation, search, filter, sort', async () =
       category: 'travel',
       condition: 'good',
       pricePerDay: 200,
-      city: 'Vadodara',
+      area: 'Main Gate',
     });
   assert.equal(second.status, 201, second.body.message);
   ctx.tent = second.body.product;
+
+  // Only DA-IICT campus spots are accepted, nothing off campus.
+  const offCampus = await request(app)
+    .post('/api/products')
+    .set(auth(ctx.owner.token))
+    .send({ title: 'Drill', description: 'Impact drill with bits.', category: 'tools', condition: 'good', pricePerDay: 100, area: 'Navrangpura' });
+  assert.equal(offCampus.status, 400);
+  const noSpot = await request(app)
+    .post('/api/products')
+    .set(auth(ctx.owner.token))
+    .send({ title: 'Drill', description: 'Impact drill with bits.', category: 'tools', condition: 'good', pricePerDay: 100 });
+  assert.equal(noSpot.status, 400);
 
   const invalid = await request(app)
     .post('/api/products')
@@ -155,8 +168,10 @@ test('products: create with image, validation, search, filter, sort', async () =
   assert.equal(search.body.total, 1);
   assert.equal(search.body.items[0].owner.name, 'Olivia Owner');
 
-  const city = await request(app).get('/api/products?city=vadodara');
-  assert.equal(city.body.total, 1);
+  const spot = await request(app).get('/api/products?area=' + encodeURIComponent('Main Gate'));
+  assert.equal(spot.body.total, 1);
+  const badSpot = await request(app).get('/api/products?area=Vadodara');
+  assert.equal(badSpot.status, 400);
 
   const price = await request(app).get('/api/products?minPrice=300&maxPrice=600&category=cameras');
   assert.equal(price.body.total, 1);
@@ -465,8 +480,10 @@ test('notifications and profile', async () => {
   const count = await request(app).get('/api/notifications/unread-count').set(auth(ctx.renter.token));
   assert.equal(count.body.unread, 0);
 
-  const upd = await request(app).put('/api/auth/me').set(auth(ctx.renter.token)).send({ bio: 'Film student', city: 'Surat' });
-  assert.equal(upd.body.user.city, 'Surat');
+  const upd = await request(app).put('/api/auth/me').set(auth(ctx.renter.token)).send({ bio: 'Film student', city: 'Girls Hostel' });
+  assert.equal(upd.body.user.city, 'Girls Hostel');
+  const offCampusProfile = await request(app).put('/api/auth/me').set(auth(ctx.renter.token)).send({ city: 'Surat' });
+  assert.equal(offCampusProfile.status, 400);
 
   const unknown = await request(app).get('/api/nothing-here');
   assert.equal(unknown.status, 404);

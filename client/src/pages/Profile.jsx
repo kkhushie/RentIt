@@ -4,10 +4,11 @@ import toast from 'react-hot-toast';
 import { api, errorMessage } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Avatar, Field } from '../components/ui.jsx';
+import { CAMPUS_SPOTS } from '../config/campus.js';
 
 export default function Profile() {
   const { user, setUser } = useAuth();
-  const [form, setForm] = useState({ name: user.name, phone: user.phone || '', city: user.city || '', bio: user.bio || '' });
+  const [form, setForm] = useState({ name: user.name, phone: user.phone || '', city: CAMPUS_SPOTS.includes(user.city) ? user.city : '', bio: user.bio || '' });
   const [avatar, setAvatar] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -52,7 +53,7 @@ export default function Profile() {
     <div className="mx-auto max-w-2xl px-5 py-8">
       <h1 className="font-display text-2xl font-extrabold text-ink">Your profile</h1>
       <p className="mb-6 mt-1 text-ink-soft">
-        Renters and owners see your name, city and bio.{' '}
+        Renters and owners see your name, campus spot and bio.{' '}
         <Link className="link" to={`/users/${user._id}`}>
           View public profile
         </Link>
@@ -78,8 +79,15 @@ export default function Profile() {
           <Field label="Phone">
             <input type="tel" value={form.phone} onChange={set('phone')} maxLength={20} />
           </Field>
-          <Field label="City">
-            <input value={form.city} onChange={set('city')} maxLength={60} />
+          <Field label="Where on campus">
+            <select value={form.city} onChange={set('city')}>
+              <option value="">Not set</option>
+              {CAMPUS_SPOTS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
           </Field>
         </div>
         <Field label="Bio">

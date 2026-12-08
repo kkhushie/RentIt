@@ -1,4 +1,4 @@
-import { Product } from '../models/Product.js';
+import { Product, CAMPUS_CITY } from '../models/Product.js';
 import { Booking, BLOCKING_STATUSES } from '../models/Booking.js';
 import { Review } from '../models/Review.js';
 import { fileUrl, removeUploads } from '../middleware/upload.js';
@@ -20,7 +20,7 @@ async function findOwnedProduct(id, user) {
 
 /* GET /api/products — Search, Filter and Sort */
 export const listProducts = asyncHandler(async (req, res) => {
-  const { q, category, city, minPrice, maxPrice, startDate, endDate, sort } = req.valid.query;
+  const { q, category, area, minPrice, maxPrice, startDate, endDate, sort } = req.valid.query;
   const page = req.valid.query.page ?? 1;
   const limit = req.valid.query.limit ?? 12;
 
@@ -30,7 +30,7 @@ export const listProducts = asyncHandler(async (req, res) => {
     and.push({ $or: [{ title: rx }, { description: rx }, { category: rx }] });
   }
   if (category) and.push({ category });
-  if (city) and.push({ 'location.city': new RegExp(escapeRegex(city), 'i') });
+  if (area) and.push({ 'location.area': area });
   if (minPrice !== undefined || maxPrice !== undefined) {
     const price = {};
     if (minPrice !== undefined) price.$gte = minPrice;
@@ -123,7 +123,7 @@ export const createProduct = asyncHandler(async (req, res) => {
     condition: d.condition,
     pricePerDay: d.pricePerDay,
     securityDeposit: d.securityDeposit ?? 0,
-    location: { city: d.city, area: d.area || '' },
+    location: { city: CAMPUS_CITY, area: d.area },
     availableFrom: d.availableFrom ? parseDay(d.availableFrom) : null,
     availableTo: d.availableTo ? parseDay(d.availableTo) : null,
     minDays: d.minDays ?? 1,
@@ -143,8 +143,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
   for (const key of ['title', 'description', 'category', 'condition', 'pricePerDay', 'securityDeposit', 'minDays', 'maxDays', 'status']) {
     if (d[key] !== undefined) product[key] = d[key];
   }
-  if (d.city !== undefined) product.location.city = d.city;
-  if (d.area !== undefined) product.location.area = d.area;
+  if (d.area !== undefined) product.location = { city: CAMPUS_CITY, area: d.area };
   // An empty date field clears that end of the availability window.
   if ('availableFrom' in raw) product.availableFrom = d.availableFrom ? parseDay(d.availableFrom) : null;
   if ('availableTo' in raw) product.availableTo = d.availableTo ? parseDay(d.availableTo) : null;

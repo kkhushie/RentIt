@@ -24,7 +24,9 @@ export async function verifyCampusGoogleToken(credential) {
   const email = (payload.email || '').toLowerCase();
   const domain = `@${env.allowedEmailDomain}`.toLowerCase();
   if (!payload.email_verified || !email.endsWith(domain)) {
-    throw ApiError.forbidden(`Sign-in is restricted to ${env.allowedEmailDomain} campus accounts.`);
+    throw ApiError.forbidden(
+      `RentIt is only for DAU campus students. Please sign in with your @${env.allowedEmailDomain} account.`
+    );
   }
 
   return {
